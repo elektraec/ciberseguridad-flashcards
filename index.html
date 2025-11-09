@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flashcards de Ciberseguridad y Privacidad</title>
+    <!-- Carga de Tailwind CSS para estilos -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* Configuración de fuente y colores base */
+        :root {
+            --primary: #3b82f6; /* Blue 500 */
+            --secondary: #1f2937; /* Gray 800 */
+            --background: #0f172a; /* Slate 900 */
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--background);
+            color: white;
+        }
+
+        /* Estilos para el efecto de volteo (flip card) */
+        .flashcard-container {
+            perspective: 1000px; /* Para el efecto 3D */
+            width: 100%;
+            max-width: 450px;
+            height: 300px;
+        }
+
+        .flashcard-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            text-align: center;
+            transition: transform 0.8s;
+            transform-style: preserve-3d;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.4);
+            border-radius: 12px;
+        }
+
+        .flashcard-container.flipped .flashcard-inner {
+            transform: rotateY(180deg);
+        }
+
+        .flashcard-front, .flashcard-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+            border-radius: 12px;
+            cursor: pointer;
+        }
+
+        .flashcard-front {
+            background-color: var(--secondary);
+            border: 4px solid var(--primary);
+        }
+
+        .flashcard-back {
+            background-color: #16a34a; /* Green 600 for contrast/correctness */
+            color: white;
+            transform: rotateY(180deg);
+            border: 4px solid #16a34a;
+        }
+
+        .card-content {
+            font-size: 1.25rem;
+            line-height: 1.75rem;
+            font-weight: 600;
+        }
+
+        /* Estilos para botones de navegación */
+        .nav-button {
+            transition: background-color 0.3s, transform 0.1s;
+        }
+        .nav-button:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1);
+        }
+        .nav-button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center p-4">
+
+    <div class="w-full max-w-lg mx-auto text-center my-6">
+        <h1 class="text-3xl sm:text-4xl font-extrabold text-white mb-2">
+            Seguridad Digital <span class="text-blue-400">Flashcards</span>
+        </h1>
+        <p class="text-lg text-gray-400">Pon a prueba tu conocimiento sobre privacidad en Internet.</p>
+    </div>
+
+    <!-- Contenedor principal de la Flashcard -->
+    <div id="flashcard-container" class="flashcard-container mb-6 sm:mb-10" onclick="flipCard()">
+        <div id="flashcard-inner" class="flashcard-inner">
+            <!-- Cara Frontal (Pregunta) -->
+            <div class="flashcard-front">
+                <p id="card-question" class="card-content text-gray-200">
+                    Pregunta
+                </p>
+            </div>
+            <!-- Cara Trasera (Respuesta) -->
+            <div class="flashcard-back">
+                <p id="card-answer" class="card-content text-white">
+                    Respuesta
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Controles de Navegación -->
+    <div class="flex items-center justify-center w-full max-w-md space-x-4 mb-4">
+        <button id="prev-btn" class="nav-button bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-full flex items-center" onclick="prevCard()">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" viewBox="0 0 20 20" fill="currentColor">
+                <path fill-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" clip-rule="evenodd" />
+            </svg>
+            Anterior
+        </button>
+
+        <span id="card-counter" class="text-lg font-semibold text-gray-300 w-24 text-center">1 / 51</span>
+
+        <button id="next-btn" class="nav-button bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-full flex items-center" onclick="nextCard()">
+            Siguiente
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 ml-2" viewBox="0 0 20 20" fill="currentColor">
+                <path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd" />
+            </svg>
+        </button>
+    </div>
+
+    <script>
+        // Array de objetos de Flashcard (Pregunta: Respuesta)
+        const flashcards = [
+            // --- Contraseñas y Autenticación (10) ---
+            { q: "¿Qué debe contener una contraseña fuerte?", a: "Longitud mínima de 12 caracteres, combinación de mayúsculas, minúsculas, números y símbolos." },
+            { q: "¿Por qué no debo usar la misma contraseña en diferentes servicios?", a: "Si una se filtra (brecha de seguridad), todas tus cuentas son vulnerables al mismo tiempo." },
+            { q: "¿Qué es la Autenticación en Dos Factores (2FA)?", a: "Un paso extra de seguridad (como un código enviado al móvil) además de la contraseña. Es esencial." },
+            { q: "¿Qué es un gestor de contraseñas?", a: "Una herramienta que almacena todas tus contraseñas cifradas. Solo debes recordar una contraseña maestra para acceder a todas ellas." },
+            { q: "¿Con qué frecuencia debo cambiar mis contraseñas importantes?", a: "Periódicamente (cada 3-6 meses) o inmediatamente si sospechas de una brecha en alguna cuenta." },
+            { q: "¿Qué tipo de información personal debo evitar usar en mi contraseña?", a: "Nombres, fechas de nacimiento, nombres de mascotas o cualquier dato fácilmente deducible sobre ti." },
+            { q: "¿Cuál es el riesgo de guardar contraseñas en el navegador?", a: "Si tu dispositivo es comprometido por un atacante, las contraseñas guardadas pueden ser fáciles de extraer." },
+            { q: "¿Cuál es la forma más común y segura de 2FA?", a: "Usar una aplicación autenticadora (como Google Authenticator o Authy) en lugar de códigos SMS." },
+            { q: "¿Qué es un Passkey o clave de acceso?", a: "Un método de autenticación moderno sin contraseña que usa criptografía para iniciar sesión de forma más segura y fácil." },
+            { q: "¿Cuál es el error más grande que comete la gente con sus contraseñas?", a: "Usar la palabra 'contraseña' o secuencias sencillas y muy cortas como '123456' o 'qwerty'." },
+            // --- Phishing y Fraudes (11) ---
+            { q: "¿Qué es el Phishing?", a: "Es un fraude que intenta robar tus datos personales y bancarios suplantando la identidad de una entidad legítima (tu banco, una red social, etc.)." },
+            { q: "¿Cómo verifico la autenticidad de un correo de mi banco o servicio?", a: "Nunca hagas clic en enlaces; en su lugar, visita el sitio web tecleando la URL oficial o usando la app." },
+            { q: "¿Qué es el Smishing?", a: "Phishing realizado a través de mensajes de texto SMS, que buscan robar información o instalar software malicioso." },
+            { q: "¿Qué es el Vishing?", a: "Phishing realizado a través de llamadas de voz (VOZ + PHISHING), donde el atacante se hace pasar por un técnico o empleado." },
+            { q: "Si recibo un premio increíble o una herencia inesperada, ¿qué debo sospechar?", a: "Es probablemente un fraude. Las ofertas que son 'demasiado buenas para ser verdad' suelen ser un timo. Nunca des datos personales o bancarios." },
+            { q: "¿Qué es el Malware?", a: "Término genérico para software malicioso diseñado para dañar, inutilizar o infiltrarse en un sistema sin tu conocimiento." },
+            { q: "¿Qué es el Ransomware?", a: "Un tipo de Malware que cifra y secuestra tus archivos, pidiendo un rescate (ransom) para liberarlos. La Ficha 4 sobre copias de seguridad es crucial contra esto." },
+            { q: "¿Qué debo hacer si hago clic accidentalmente en un enlace sospechoso?", a: "Desconectar el equipo de internet (WiFi/Cable), pasar un antivirus y cambiar inmediatamente todas tus contraseñas importantes." },
+            { q: "¿Cómo identificar un sitio web falso (Phishing) en la URL?", a: "Revisar si el dominio es correcto. Generalmente tiene errores tipográficos (ej. 'goooogle.com') o subdominios extraños." },
+            { q: "¿Qué son las Fake News?", a: "Información falsa difundida deliberadamente. Debes contrastar la información con fuentes fiables y aplicar el pensamiento crítico (Ficha 11)." },
+            { q: "¿Cuál es el principal objetivo del Phishing?", a: "Robar credenciales de acceso o números de tarjetas de crédito." },
+            // --- Configuración de Dispositivos/Apps (10) ---
+            { q: "¿Qué es el cifrado de datos en un dispositivo?", a: "Transformación de datos en un código ilegible para protegerlos en caso de robo o pérdida (ej. el cifrado del disco duro)." },
+            { q: "¿Por qué es importante mantener el software (Sistema Operativo y Apps) actualizado?", a: "Para corregir vulnerabilidades de seguridad y fallos detectados que los atacantes podrían explotar." },
+            { q: "¿Qué debo hacer antes de vender o donar un dispositivo (móvil, tablet)?", a: "Realizar un borrado seguro de todos los datos y la restauración a la configuración de fábrica (Ficha 1)." },
+            { q: "¿Qué debo revisar al instalar una app antes de dar permisos?", a: "Los permisos que solicita (acceso a contactos, cámara, micrófono, ubicación) y si son coherentes con la función de la app (Ficha 14)." },
+            { q: "¿Qué riesgos tiene la conexión automática a redes WiFi desconocidas?", a: "Peligro de conectarse a redes maliciosas ('gemelas') que espían el tráfico y roban tus datos (Ficha 18)." },
+            { q: "¿Qué información sensible captura un wearable o sensor biométrico?", a: "Datos de salud, actividad física, ritmo cardíaco y patrones de sueño, que son especialmente sensibles (Ficha 19)." },
+            { q: "¿Qué es la geolocalización?", a: "La capacidad de determinar la posición geográfica exacta de un dispositivo. Desactívala si no la necesitas (Ficha 15)." },
+            { q: "¿Qué debo hacer inmediatamente después de instalar un dispositivo IoT (cámara, asistente, Smart TV)?", a: "Cambiar la contraseña por defecto que trae de fábrica por una fuerte y única (Ficha 13)." },
+            { q: "¿Qué significa un permiso de app para 'acceso total a la red'?", a: "La app puede enviar y recibir datos sin restricciones, lo que requiere tu vigilancia sobre su uso." },
+            { q: "¿Qué debo revisar en la configuración de mi Smart TV?", a: "La privacidad de las apps instaladas, el micrófono/cámara y desactivar el seguimiento de hábitos de visualización (Ficha 20)." },
+            // --- Derechos y Privacidad (10) ---
+            { q: "¿Qué es el Derecho al Olvido (o supresión)?", a: "Derecho a que tus datos inadecuados, irrelevantes o desactualizados sean eliminados o bloqueados de los resultados de los buscadores (Ficha 7)." },
+            { q: "¿Qué es el Consentimiento en protección de datos?", a: "Una manifestación de voluntad libre, específica, informada e inequívoca para el tratamiento de tus datos personales (Ficha 6)." },
+            { q: "¿Qué es una Política de Privacidad?", a: "Documento legal que explica cómo una empresa recopila, usa, almacena y protege tus datos personales." },
+            { q: "¿Qué significa que un dato sea 'especialmente sensible'?", a: "Son datos que revelan tu salud, origen racial, opiniones políticas, creencias religiosas o vida sexual. Requieren mayor protección." },
+            { q: "¿Qué autoridad en España vigila la protección de datos y te ayuda con tus derechos?", a: "La AEPD (Agencia Española de Protección de Datos)." },
+            { q: "¿Qué es la identidad digital?", a: "El rastro de información (publicaciones, comentarios, perfiles) que dejamos al interactuar en Internet. Es nuestra reputación online (Ficha 9)." },
+            { q: "¿Qué es el Perfilado?", a: "El uso de datos para crear un perfil detallado de tus intereses, hábitos y preferencias, a menudo usado para publicidad dirigida." },
+            { q: "¿Qué derecho te permite solicitar una copia completa de tus datos a una empresa?", a: "El Derecho de Acceso." },
+            { q: "¿Qué puedes hacer si una empresa incumple la protección de tus datos o tus derechos?", a: "Presentar una reclamación ante la AEPD." },
+            { q: "¿Cuál es la principal ley europea de protección de datos?", a: "El RGPD (Reglamento General de Protección de Datos)." },
+            // --- Navegación y Redes Sociales (10) ---
+            { q: "¿Para qué sirven las cookies?", a: "Archivos que los sitios web almacenan en tu dispositivo para recordar información sobre tu visita, como preferencias o estado de la sesión." },
+            { q: "¿Qué NO guarda el modo incógnito o privado del navegador?", a: "El historial de navegación, las cookies y los datos de formularios que usas durante esa sesión (Ficha 8)." },
+            { q: "¿Por qué una WiFi pública es insegura para operaciones bancarias?", a: "La conexión es compartida y el tráfico puede ser interceptado por otros usuarios maliciosos ('ataque Man-in-the-Middle')." },
+            { q: "¿Cuál es la configuración de privacidad ideal en redes sociales?", a: "Configurar las publicaciones como solo amigos o 'privado' y limitar quién puede etiquetarte o encontrarte (Ficha 9)." },
+            { q: "¿Qué son los metadatos de una foto digital?", a: "Información oculta en el archivo como la fecha, hora, modelo de cámara y, a menudo, la geolocalización de dónde se tomó (Ficha 15)." },
+            { q: "¿Qué es el ciberacoso (cyberbullying)?", a: "Uso de medios digitales para acosar, humillar o intimidar a otra persona o un menor. Debe documentarse y denunciarse (Ficha 17)." },
+            { q: "¿Qué debo evitar publicar en redes sociales para mi seguridad?", a: "Ubicación en tiempo real, planes de viaje, boletos con códigos de barras o cualquier documento de identidad." },
+            { q: "¿Cómo debo actuar ante un caso de ciberacoso?", a: "Guarda capturas de pantalla, bloquea a la persona y avisa inmediatamente a una persona adulta o a las fuerzas de seguridad." },
+            { q: "¿Qué son los Términos y Condiciones de Uso?", a: "El contrato legal completo que aceptas al usar un servicio o app. Es importante leerlo, aunque sea de forma somera (Ficha 11)." },
+            { q: "¿Qué riesgo existe al hacer login a una web usando tu cuenta de Google o Facebook?", a: "Le otorgas a esa web acceso a parte de tu información de tu cuenta principal (Ej. email, lista de amigos, etc.)." },
+            { q: "¿Qué significa que una web use el protocolo https y muestre un candado?", a: "Indica que la conexión entre tu navegador y el servidor está cifrada y, por lo tanto, es más segura para intercambiar datos (Ficha 5)." },
+            // --- Copias de Seguridad (1) ---
+            { q: "¿Qué significa tener una estrategia de Copias de Seguridad '3-2-1'?", a: "3 copias totales, en 2 tipos de medios diferentes, y 1 copia fuera de sitio (off-site, ej. en la nube) (Ficha 4)." }
+        ];
+
+        let currentCardIndex = 0;
+        const totalCards = flashcards.length;
+
+        const cardContainer = document.getElementById('flashcard-container');
+        const cardInner = document.getElementById('flashcard-inner');
+        const cardQuestion = document.getElementById('card-question');
+        const cardAnswer = document.getElementById('card-answer');
+        const cardCounter = document.getElementById('card-counter');
+        const prevBtn = document.getElementById('prev-btn');
+        const nextBtn = document.getElementById('next-btn');
+
+        /**
+         * Carga el contenido de la tarjeta actual.
+         */
+        function loadCard() {
+            const card = flashcards[currentCardIndex];
+            cardQuestion.innerHTML = card.q;
+            cardAnswer.innerHTML = card.a;
+            cardCounter.textContent = `${currentCardIndex + 1} / ${totalCards}`;
+
+            // Asegurar que la tarjeta no esté volteada al cargar una nueva
+            cardContainer.classList.remove('flipped');
+
+            // Actualizar estado de los botones
+            // Si está en la primera tarjeta, deshabilitar Anterior
+            prevBtn.disabled = currentCardIndex === 0;
+
+            // Si está en la última tarjeta, el botón Siguiente siempre está habilitado para reiniciar el ciclo
+            nextBtn.disabled = false;
+        }
+
+        /**
+         * Voltea la tarjeta al hacer clic.
+         */
+        function flipCard() {
+            cardContainer.classList.toggle('flipped');
+        }
+
+        /**
+         * Muestra la tarjeta anterior.
+         */
+        function prevCard() {
+            if (currentCardIndex > 0) {
+                currentCardIndex--;
+                loadCard();
+            }
+        }
+
+        /**
+         * Muestra la tarjeta siguiente. Si llega al final, reinicia al principio.
+         */
+        function nextCard() {
+            if (currentCardIndex < totalCards - 1) {
+                currentCardIndex++;
+            } else {
+                // Reinicia al índice 0 para hacer el ciclo infinito
+                currentCardIndex = 0; 
+            }
+            loadCard();
+        }
+
+        // Inicializa la primera tarjeta al cargar la página
+        window.onload = loadCard;
+
+    </script>
+</body>
+</html>
